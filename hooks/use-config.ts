@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAtom } from "jotai";
-import { ButtonMode, buttonModeAtom, buttonOpacityAtom, buttonShapeAtom, gridSizeAtom } from "@/atoms/config.atoms";
+import { ButtonMode, buttonModeAtom, buttonOpacityAtom, buttonShapeAtom, gridSizeAtom, tspinCoachEnabledAtom } from "@/atoms/config.atoms";
 
 interface UseReturn {
   gridSize: number;
@@ -14,6 +14,8 @@ interface UseReturn {
   buttonMode: ButtonMode;
   setButtonMode: (newValue: ButtonMode) => void;
   saveButtonMode: (newValue: ButtonMode) => void;
+  tspinCoachEnabled: boolean;
+  saveTSpinCoachEnabled: (newValue: boolean) => void;
 }
 
 export function useConfig(): UseReturn {
@@ -22,6 +24,7 @@ export function useConfig(): UseReturn {
   const [buttonOpacity, setButtonOpacity] = useAtom(buttonOpacityAtom);
   const [buttonShape, setButtonShape] = useAtom(buttonShapeAtom);
   const [buttonMode, setButtonMode] = useAtom(buttonModeAtom);
+  const [tspinCoachEnabled, setTSpinCoachEnabled] = useAtom(tspinCoachEnabledAtom);
 
   const loadGridSize = async () => {
     try {
@@ -82,10 +85,31 @@ export function useConfig(): UseReturn {
     }
   };
 
+  const loadTSpinCoachEnabled = async () => {
+    try {
+      const saved = await AsyncStorage.getItem("tspinCoachEnabled");
+      if (saved === "true" || saved === "false") {
+        setTSpinCoachEnabled(saved === "true");
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  const saveTSpinCoachEnabled = async (newValue: boolean) => {
+    try {
+      await AsyncStorage.setItem("tspinCoachEnabled", newValue ? "true" : "false");
+      setTSpinCoachEnabled(newValue);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   useEffect(() => {
     loadGridSize();
     loadButtonMode();
     loadButtonShape();
+    loadTSpinCoachEnabled();
   }, []);
 
   return {
@@ -99,5 +123,7 @@ export function useConfig(): UseReturn {
     buttonMode: buttonMode,
     setButtonMode: setButtonMode,
     saveButtonMode: saveButtonMode,
+    tspinCoachEnabled: tspinCoachEnabled,
+    saveTSpinCoachEnabled: saveTSpinCoachEnabled,
   }
 }

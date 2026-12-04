@@ -17,6 +17,7 @@ import { useConfig } from "@/hooks/use-config"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import { ButtonConfig } from "@/types"
 import { TETRIO_BOARD_PROBE_SCRIPT, handleBoardProbeMessage } from "@/diagnostics/tetrioBoardProbe"
+import { TETRIO_BEFORE_LOAD_SCRIPT, HOW_TO_TSPIN_INJECT_SCRIPT, buildSetTSpinEnabledScript } from "@/tspin/howToTSpinBundle"
 
 type GameRouteProp = RouteProp<RootStackParamList, "game">
 
@@ -25,7 +26,7 @@ export function GameScreen() {
   const { params } = useRoute<GameRouteProp>();
 
   const { buttons } = useButtonSave();
-  const { buttonOpacity, buttonShape } = useConfig();
+  const { buttonOpacity, buttonShape, tspinCoachEnabled, saveTSpinCoachEnabled } = useConfig();
 
   const screenWidth = Dimensions.get("window").width;
 
@@ -35,6 +36,11 @@ export function GameScreen() {
   const [immediatePressedIds, setImmediatePressedIds] = useState<Set<string>>(new Set());
   const [optionsModalVisible, setOptionsModalVisible] = useState<boolean>(false);
   const [webviewZoom, setWebviewZoom] = useState<number>(1);
+  const tspinEnabledRef = useRef<boolean>(tspinCoachEnabled);
+  useEffect(() => {
+    tspinEnabledRef.current = tspinCoachEnabled;
+    webviewRef.current?.injectJavaScript(buildSetTSpinEnabledScript(tspinCoachEnabled));
+  }, [tspinCoachEnabled]);
 
   const applyZoom = (zoomLevel: number) => {
     webviewRef.current?.injectJavaScript(`
@@ -442,9 +448,12 @@ export function GameScreen() {
             "https://tetr.io",
             "https://ch.tetr.io",
           ]}
+          injectedJavaScriptBeforeContentLoaded={TETRIO_BEFORE_LOAD_SCRIPT}
           onLoadEnd={() => {
             applyZoom(webviewZoom);
             webviewRef.current?.injectJavaScript(TETRIO_BOARD_PROBE_SCRIPT);
+            webviewRef.current?.injectJavaScript(buildSetTSpinEnabledScript(tspinEnabledRef.current));
+            webviewRef.current?.injectJavaScript(HOW_TO_TSPIN_INJECT_SCRIPT);
           }}
           onMessage={(e) => handleWebViewMessage(e)}
           // injectedJavaScript={`
@@ -590,6 +599,21 @@ export function GameScreen() {
                 }}
               />
 
+              <View style={tw`flex-row items-center justify-between mt-4 pt-3 border-t border-slate-800`}>
+                <View style={tw`flex-1 mr-3`}>
+                  <Text style={tw`text-white text-sm font-bold`}>How to T-Spin (Zen)</Text>
+                  <Text style={tw`text-slate-400 text-xs`}>T-Spin hints overlay</Text>
+                </View>
+                <TouchableOpacity
+                  style={[
+                    tw`px-3 py-1.5 rounded-lg border min-w-14 items-center`,
+                    tspinCoachEnabled ? tw`bg-emerald-500 border-emerald-400` : tw`bg-slate-800 border-slate-700`,
+                  ]}
+                  onPress={() => saveTSpinCoachEnabled(!tspinCoachEnabled)}
+                >
+                  <Text style={tw`text-white text-xs font-bold`}>{tspinCoachEnabled ? "ON" : "OFF"}</Text>
+                </TouchableOpacity>
+              </View>
               <View style={tw`flex-row justify-between items-center mt-4`}>
                 <TouchableOpacity
                   style={tw`px-3 py-1.5 bg-slate-800 rounded-lg border border-slate-700`}

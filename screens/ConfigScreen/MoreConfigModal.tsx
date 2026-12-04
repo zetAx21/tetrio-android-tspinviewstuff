@@ -32,10 +32,12 @@ export function MoreConfigModal(props: MoreConfigModalProps) {
     setButtonShape,
     saveButtonShape,
     saveGridSize,
+    tspinCoachEnabled,
+    saveTSpinCoachEnabled,
   } = useConfig();
 
   const makeDebounce = (f: (newValue: number) => any) => {
-    let timeout: number;
+    let timeout: ReturnType<typeof setTimeout>;
     return (newValue: number) => {
       clearTimeout(timeout);
       timeout = setTimeout(() => f(newValue), 100);
@@ -119,6 +121,30 @@ export function MoreConfigModal(props: MoreConfigModalProps) {
               </Text>
             </TouchableOpacity>
           </View>
+          <View
+            style={tw`flex-row items-center justify-between mt-5 pr-4`}
+          >
+            <View style={tw`flex-col flex-1 mr-4`}>
+              <Text style={tw`text-white text-2xl`}>
+                How to T-Spin (Zen)
+              </Text>
+              <Text style={tw`text-slate-400 text-sm mt-1`}>
+                Show live T-Spin hints and board overlay in Zen mode
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[
+                tw`px-4 py-2 rounded-lg border-2 border-stone-400 items-center justify-center min-w-16`,
+                tspinCoachEnabled ? tw`bg-emerald-500 border-emerald-400` : tw`bg-transparent`,
+              ]}
+              onPress={() => saveTSpinCoachEnabled(!tspinCoachEnabled)}
+            >
+              <Text style={tw`text-white text-base font-bold`}>
+                {tspinCoachEnabled ? "ON" : "OFF"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
           <View
             style={tw`flex-row items-center justify-between mt-5 pr-4 pb-4 border-t border-slate-800 pt-4`}
           >

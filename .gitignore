@@ -12,3 +12,4 @@ android/
 bin/
 obj/
 makefile
+_ext_tmp/
