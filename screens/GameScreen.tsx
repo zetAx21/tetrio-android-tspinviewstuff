@@ -16,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { useConfig } from "@/hooks/use-config"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import { ButtonConfig } from "@/types"
+import { TETRIO_BOARD_PROBE_SCRIPT, handleBoardProbeMessage } from "@/diagnostics/tetrioBoardProbe"
 
 type GameRouteProp = RouteProp<RootStackParamList, "game">
 
@@ -380,7 +381,15 @@ export function GameScreen() {
 
   const handleWebViewMessage = (e: WebViewMessageEvent) => {
     const data = e.nativeEvent.data;
-    const jsonData = JSON.parse(data);
+    let jsonData: any;
+    try {
+      jsonData = JSON.parse(data);
+    } catch {
+      return;
+    }
+    if (handleBoardProbeMessage(jsonData)) {
+      return;
+    }
     console.log("WEBVIEW LOGS: ", jsonData.event);
     if (jsonData.event === "menuHidden" || jsonData.event === "menuUnknown") {
       setTimeout(() => {
@@ -435,6 +444,7 @@ export function GameScreen() {
           ]}
           onLoadEnd={() => {
             applyZoom(webviewZoom);
+            webviewRef.current?.injectJavaScript(TETRIO_BOARD_PROBE_SCRIPT);
           }}
           onMessage={(e) => handleWebViewMessage(e)}
           // injectedJavaScript={`
